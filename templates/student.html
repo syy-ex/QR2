@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}学生端 — 签到{% endblock %}
+
+{% block content %}
+<h1>学生端</h1>
+
+<div class="section">
+    <h2>扫码签到</h2>
+    <p>请使用手机扫描教师展示的二维码，或在下方选择活动手动签到。</p>
+</div>
+
+{% if activities %}
+<div class="section">
+    <h2>当前活动</h2>
+    <div class="activity-list">
+        {% for aid, a in activities.items() %}
+        <div class="activity-card">
+            <h3>{{ a.name }}</h3>
+            <p>创建于 {{ a.created_at }} | 有效期 {{ a.expire_seconds }}s</p>
+            <p class="activity-id">活动ID: <code>{{ aid }}</code></p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="section">
+    <p class="empty-state">暂无签到活动，请等待教师创建。</p>
+</div>
+{% endif %}
+{% endblock %}

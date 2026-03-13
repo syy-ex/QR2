@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}签到记录{% endblock %}
+
+{% block content %}
+<h1>签到记录面板</h1>
+
+{% if not activities %}
+<div class="section">
+    <p class="empty-state">暂无签到活动。</p>
+</div>
+{% else %}
+    {% for aid, a in activities.items() %}
+    <div class="section">
+        <h2>{{ a.name }} <small>({{ aid }})</small></h2>
+        <p>创建于 {{ a.created_at }} | 有效期 {{ a.expire_seconds }}s</p>
+
+        {% set ns = namespace(count=0) %}
+        {% for r in records if r.activity_id == aid %}
+            {% set ns.count = ns.count + 1 %}
+        {% endfor %}
+
+        {% if ns.count > 0 %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>学生姓名</th>
+                    <th>签到时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set ns2 = namespace(idx=0) %}
+                {% for r in records if r.activity_id == aid %}
+                    {% set ns2.idx = ns2.idx + 1 %}
+                    <tr>
+                        <td>{{ ns2.idx }}</td>
+                        <td>{{ r.student_name }}</td>
+                        <td>{{ r.signed_at }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="record-count">共 {{ ns.count }} 人签到</p>
+        {% else %}
+        <p class="empty-state">暂无签到记录</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

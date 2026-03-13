@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}签到结果{% endblock %}
+
+{% block content %}
+<div class="result-page">
+    {% if success %}
+    <div class="result-card success">
+        <div class="result-icon">✅</div>
+        <h1>签到成功</h1>
+    </div>
+    {% else %}
+    <div class="result-card failure">
+        <div class="result-icon">❌</div>
+        <h1>签到失败</h1>
+        <p>请重新扫描最新的二维码。</p>
+    </div>
+    {% endif %}
+
+    <div class="result-actions">
+        <a href="{{ url_for('student') }}" class="btn">返回学生端</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">查看签到记录</a>
+    </div>
+</div>
+{% endblock %}

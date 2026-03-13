@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}签到确认{% endblock %}
+
+{% block content %}
+<div class="sign-form-page">
+    <h1>签到确认</h1>
+    <div class="card">
+        <h2>{{ activity.name }}</h2>
+        <p>签名验证通过，请输入姓名完成签到。</p>
+
+        <form method="POST" action="{{ url_for('sign_confirm', activity_id=activity_id) }}" class="form">
+            <input type="hidden" name="ts" value="{{ ts }}">
+            <input type="hidden" name="sig" value="{{ sig }}">
+            <div class="form-group">
+                <label for="student_name">你的姓名</label>
+                <input type="text" id="student_name" name="student_name" placeholder="请输入姓名" required autofocus>
+            </div>
+            <button type="submit" class="btn btn-primary">确认签到</button>
+        </form>
+
+        <p class="warning-text">请尽快提交，二维码过期后签到将失败。</p>
+    </div>
+</div>
+{% endblock %}
