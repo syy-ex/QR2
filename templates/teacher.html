@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}教师端 — 创建签到{% endblock %}
+
+{% block content %}
+<h1>教师端</h1>
+
+<div class="section">
+    <h2>创建新签到活动</h2>
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label for="name">活动名称</label>
+            <input type="text" id="name" name="name" placeholder="如：高等数学 第3周" required>
+        </div>
+        <div class="form-group">
+            <label for="expire">二维码有效期（秒）</label>
+            <input type="number" id="expire" name="expire" value="10" min="5" max="300">
+            <small>建议 10-30 秒，越短越安全</small>
+        </div>
+        <button type="submit" class="btn btn-primary">创建签到</button>
+    </form>
+</div>
+
+{% if activities %}
+<div class="section">
+    <h2>已创建的活动</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>活动 ID</th>
+                <th>名称</th>
+                <th>创建时间</th>
+                <th>有效期</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for aid, a in activities.items() %}
+            <tr>
+                <td><code>{{ aid }}</code></td>
+                <td>{{ a.name }}</td>
+                <td>{{ a.created_at }}</td>
+                <td>{{ a.expire_seconds }}s</td>
+                <td><a href="{{ url_for('teacher_qr', activity_id=aid) }}" class="btn btn-sm">展示 QR</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

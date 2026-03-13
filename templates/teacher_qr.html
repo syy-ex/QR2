@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}签到二维码 — {{ activity.name }}{% endblock %}
+
+{% block content %}
+<div class="qr-page">
+    <h1>{{ activity.name }}</h1>
+    <p class="subtitle">二维码每 <strong>{{ activity.expire_seconds }}</strong> 秒自动刷新</p>
+
+    <div class="qr-container">
+        <div class="qr-wrapper">
+            <img id="qr-image" src="" alt="QR Code" class="qr-image">
+            <div id="qr-overlay" class="qr-overlay hidden">
+                <span>刷新中...</span>
+            </div>
+        </div>
+
+        <div class="qr-info">
+            <div class="timer-bar">
+                <div id="timer-fill" class="timer-fill"></div>
+            </div>
+            <p id="timer-text" class="timer-text">剩余: --s</p>
+            <p class="qr-meta">
+                签名: <code id="qr-sig">--</code><br>
+                时间戳: <code id="qr-ts">--</code>
+            </p>
+        </div>
+    </div>
+
+    <div class="sign-url-section">
+        <p>手动签到链接（学生也可以直接点击）：</p>
+        <a id="sign-link" href="#" target="_blank" class="sign-link">加载中...</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const activityId = "{{ activity_id }}";
+    const expireSeconds = {{ activity.expire_seconds }};
+    const apiUrl = "/api/qr/" + activityId;
+
+    const qrImage = document.getElementById("qr-image");
+    const qrOverlay = document.getElementById("qr-overlay");
+    const timerFill = document.getElementById("timer-fill");
+    const timerText = document.getElementById("timer-text");
+    const qrSig = document.getElementById("qr-sig");
+    const qrTs = document.getElementById("qr-ts");
+    const signLink = document.getElementById("sign-link");
+
+    let currentExpireAt = 0;
+    let refreshTimer = null;
+    let countdownTimer = null;
+
+    async function fetchQR() {
+        qrOverlay.classList.remove("hidden");
+        try {
+            const res = await fetch(apiUrl);
+            const data = await res.json();
+            if (data.error) {
+                alert("错误: " + data.error);
+                return;
+            }
+
+            qrImage.src = "data:image/png;base64," + data.qr_image;
+            qrSig.textContent = data.signature;
+            qrTs.textContent = data.timestamp;
+            signLink.href = data.sign_url;
+            signLink.textContent = data.sign_url;
+
+            currentExpireAt = data.timestamp + data.expire_seconds;
+            startCountdown();
+        } catch (e) {
+            console.error("获取 QR 失败:", e);
+        } finally {
+            qrOverlay.classList.add("hidden");
+        }
+    }
+
+    function startCountdown() {
+        if (countdownTimer) clearInterval(countdownTimer);
+
+        countdownTimer = setInterval(function() {
+            const now = Math.floor(Date.now() / 1000);
+            const remaining = Math.max(0, currentExpireAt - now);
+            const pct = (remaining / expireSeconds) * 100;
+
+            timerFill.style.width = pct + "%";
+            timerText.textContent = "剩余: " + remaining + "s";
+
+            if (pct > 50) {
+                timerFill.className = "timer-fill green";
+            } else if (pct > 20) {
+                timerFill.className = "timer-fill yellow";
+            } else {
+                timerFill.className = "timer-fill red";
+            }
+
+            if (remaining <= 1) {
+                fetchQR();
+            }
+        }, 200);
+    }
+
+    // 首次加载
+    fetchQR();
+    // 定时刷新（略早于过期时间）
+    refreshTimer = setInterval(fetchQR, (expireSeconds - 1) * 1000);
+})();
+</script>
+{% endblock %}
