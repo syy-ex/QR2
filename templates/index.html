@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}QR 签到 Demo — 首页{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>QR 签到 Demo</h1>
+    <p class="subtitle">演示带 HMAC-SHA256 签名 + 时间过期的二维码签到系统</p>
+
+    <div class="card-grid">
+        <a href="{{ url_for('teacher') }}" class="card card-teacher">
+            <div class="card-icon">🧑‍🏫</div>
+            <h2>教师端</h2>
+            <p>创建签到活动，生成带过期时间的签名二维码</p>
+        </a>
+
+        <a href="{{ url_for('student') }}" class="card card-student">
+            <div class="card-icon">🧑‍🎓</div>
+            <h2>学生端</h2>
+            <p>扫描二维码或输入签到码完成签到</p>
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="card card-dashboard">
+            <div class="card-icon">📊</div>
+            <h2>签到记录</h2>
+            <p>查看所有活动的签到统计</p>
+        </a>
+    </div>
+
+    <div class="tech-info">
+        <h3>技术要点</h3>
+        <ul>
+            <li><strong>HMAC-SHA256</strong> 签名防止二维码被伪造</li>
+            <li><strong>时间戳</strong> 嵌入签名，过期自动失效（默认 10 秒）</li>
+            <li><strong>自动刷新</strong> 到期前自动生成新二维码</li>
+            <li><strong>防重放</strong> 同一学生同一活动只能签到一次</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
